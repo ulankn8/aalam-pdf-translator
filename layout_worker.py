@@ -60,10 +60,15 @@ def offline():
     socket.create_connection = deny
 
 
-def preflight(path):
+def preflight(path, allow_scans=False):
     import pymupdf as fitz
     if not path.is_file() or not 0 < path.stat().st_size <= MAX_BYTES:
         raise ValueError("Choose a PDF no larger than 70 MB")
+    from ocr_layout import image_input, load_image
+    if image_input(path):
+        if not allow_scans: raise ValueError("Image requires OCR")
+        load_image(path)
+        return 1
     with fitz.open(path) as doc:
         if not doc.is_pdf or doc.needs_pass or not 0 < len(doc) <= MAX_PAGES:
             raise ValueError("Choose an unencrypted PDF with 1–40 pages")
@@ -74,16 +79,16 @@ def preflight(path):
         for page in doc:
             text = page.get_text().strip()
             characters += utf16_length(text)
-            if len(text) < 15 and page.get_images():
+            if not allow_scans and len(text) < 15 and page.get_images():
                 raise ValueError("Scanned or mixed PDF: use an OCR tool instead")
-            if any((fitz.Rect(image["bbox"]) & page.rect).get_area() > page.rect.get_area() * .6
+            if not allow_scans and any((fitz.Rect(image["bbox"]) & page.rect).get_area() > page.rect.get_area() * .6
                    for image in page.get_image_info()):
                 raise ValueError("Scanned/full-page image PDF: use an OCR tool instead")
             if page.rotation or page.rect.width > 1500 or page.rect.height > 1500:
                 raise ValueError("Rotated/oversized pages are outside the layout pilot")
             if page.first_widget or page.first_annot:
                 raise ValueError("Interactive/annotated PDFs are not supported by this tool")
-        if not 1 <= characters <= 50000:
+        if characters > 50000 or (characters < 1 and not allow_scans):
             raise ValueError("PDF must contain 1–50,000 characters")
         return len(doc)
 
@@ -195,7 +200,10 @@ def layout(path, source, target, work, collected, translations=None):
 def prepare(path, source, target, work, destination):
     if not valid_pair(source, target):
         raise ValueError("Unsupported document language")
-    pages = preflight(path)
+    pages = preflight(path, allow_scans=True)
+    from ocr_layout import raster_required, prepare_scan
+    if raster_required(path):
+        return prepare_scan(path, source, target, work, destination)
     collected = {}
     table_cells = cells(path, source)
     shaped_blocks = paragraph_regions(path, table_cells) if "ar" in (source, target) else []
@@ -328,7 +336,7 @@ def restore_cells(original, base, destination, table_cells, translations, font_p
 
 
 def render(path, plan, translations, work, destination, font):
-    preflight(path)
+    preflight(path, allow_scans=True)
     if destination.exists() or destination.resolve() == path.resolve():
         raise ValueError("Output must be a new file")
     if plan["version"] != VERSION or plan["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
@@ -340,6 +348,11 @@ def render(path, plan, translations, work, destination, font):
         if key != segment_id(text):
             raise ValueError("Invalid segment identity")
         check_translation(text, translations[key])
+    if plan.get("mode") == "ocr-layout-v1":
+        from ocr_layout import raster_required, render_scan
+        if not valid_pair(plan["source"], plan["target"]) or not raster_required(path):
+            raise ValueError("Invalid OCR language or source")
+        return render_scan(path, plan, translations, destination, font)
     if plan["cells"] != cells(path, plan["source"]):
         raise ValueError("Table plan no longer matches PDF")
     if not valid_pair(plan["source"], plan["target"]):

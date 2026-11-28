@@ -15,7 +15,7 @@ resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 home = Path('/tmp/private-home')
 cache = home / '.cache/babeldoc'
 cache.mkdir(parents=True)
-for name in ('fonts','models','cmap','tiktoken'):
+for name in ('fonts','models','cmap','tiktoken','ocr'):
     (cache/name).symlink_to(Path('/assets')/name)
 os.environ['HOME'] = str(home)
 result = {'error': 'LAYOUT_FAILED'}
@@ -40,7 +40,9 @@ try:
 except Exception as error:
     message=str(error).lower()
     code='LAYOUT_FAILED'
-    if 'scan' in message: code='SCAN'
+    if 'ocr models' in message: code='OCR_MODELS'
+    elif 'ocr quality' in message: code='OCR_QUALITY'
+    elif 'scan' in message: code='SCAN'
     elif any(x in message for x in ('overflow','does not fit','too small')): code='OVERFLOW'
     elif any(x in message for x in ('font','glyph')): code='FONT'
     elif any(x in message for x in ('numeric','placeholders')): code='CHANGED_VALUES'

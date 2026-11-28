@@ -3,4 +3,7 @@
 # and all native patches. Never use this with an unpatched upstream PyMuPDF image.
 ARG BASE_IMAGE=aalam-pdf-translator:1.0.0-76
 FROM ${BASE_IMAGE}
-COPY languages.py layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE /translator/
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr && rm -rf /var/lib/apt/lists/*
+USER worker
+COPY ocr_layout.py languages.py layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE /translator/

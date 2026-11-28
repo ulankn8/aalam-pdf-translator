@@ -6,6 +6,9 @@ Disclosure version: `openai-text-v1`. Reviewed: 2026-11-28.
 
 The original PDF is parsed locally. Source blocks are looked up in a local JSON file.
 No third-party AI request is made. Models/fonts must be provisioned beforehand.
+Scanned PDF, photos and screenshots are recognized with local Tesseract. Images are
+not sent to an OCR cloud service. Recognized text has the same privacy implications
+as native document text and requires permission before the selected AI provider call.
 
 ## OpenAI mode
 

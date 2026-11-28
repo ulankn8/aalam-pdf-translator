@@ -77,3 +77,10 @@ The `service-76` GitHub release includes the exact project revision, all three n
 reproducible tests. Dependency versions, assets and native patches remain those of
 `service-76`; its upstream source bundle and notices apply unchanged. No additional
 proprietary fonts, user files, API credentials or private Aalam code are included.
+
+### Scan update
+
+`service-76-scans` adds our OCR/reconstruction code, model checksum manifest, provisioning
+script and reproducible scan tests. See [OCR.md](OCR.md) for the additional Tesseract,
+Leptonica, OpenCV, Pillow and trained-data notices. Existing AGPL upstream source bundles
+and native patches are unchanged; no model binaries or customer inputs are published.

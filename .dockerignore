@@ -19,3 +19,5 @@
 !patches/pymupdf-python3.patch
 
 !languages.py
+
+!ocr_layout.py

@@ -20,7 +20,7 @@ def worker_environment(scratch, assets):
     home = scratch / "home"
     cache = home / ".cache" / "babeldoc"
     cache.mkdir(parents=True, exist_ok=True, mode=0o700)
-    for name in ("cmap", "fonts", "models", "tiktoken"):
+    for name in ("cmap", "fonts", "models", "tiktoken", "ocr"):
         link = cache / name
         if not link.is_symlink():
             link.symlink_to(assets / name, target_is_directory=True)

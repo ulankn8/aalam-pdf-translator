@@ -1,13 +1,14 @@
 # Aalam PDF Translator
 
 Independent PDF translation preview with layout preservation and ruled-table text repair.
-It accepts a PDF and language pair and produces `translated.pdf` and `quality.json`.
+It accepts a PDF, JPEG, PNG or WebP and language pair and produces `translated.pdf` and `quality.json`.
 It runs without the Aalam messenger, accounts, database, wallet, private server or job API.
 
 **Limited rollout: verify each result before use.** Source and target can be any of the
 22 document languages in `languages.py`, including Kyrgyz, Chinese and Arabic.
-Scans, full-page images, rotated pages, annotations, forms and signed
-documents are rejected. The current limits are 70 MB, 40 pages, 50,000 UTF-16 units,
+Scanned PDFs, photos and screenshots use offline coordinate OCR. PDF rotations,
+annotations, forms and signed documents are rejected. The current limits are 70 MB,
+40 native-text pages (10 pages for scans/mixed PDFs), 50,000 UTF-16 units,
 200 text blocks and 4,000 units per block. Complex/unruled tables are not guaranteed.
 Check the final PDF visually, especially names, numbers and small text.
 
@@ -116,7 +117,7 @@ This CLI does not open a web port and is not a ready-to-expose HTTP server.
 
 ## Deployed source and security patch
 
-The hosted revision is published as [service-76-languages-r1](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76-languages-r1). The unchanged upstream source archives, checksums and notices remain available in [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
+The scan update is published as [service-76-scans](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76-scans). The unchanged upstream source archives, checksums and notices remain available in [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
 
 The Docker build compiles PyMuPDF 1.28.2 against MuPDF 1.28.2 with upstream fix `3984925b660afb8a781ddf504021e91be1bc671e`. Two Python 3 compatibility patches are also included. Native source downloads are SHA-256 verified using `docs/native-source.json`. This backport addresses the identified signature-lock double free; it is not a claim that the parser is free of every vulnerability. Keep the per-document OS isolation enabled.
 
@@ -154,10 +155,20 @@ quality of machine translation. Run it inside the built image with this reposito
 `/translator`, the synthetic English fixture at `/fixtures/en.pdf`, verified assets at
 `/assets`, and a fresh writable result directory.
 
-For a language-code-only update on an already verified service-76 installation,
-`docker build -f Dockerfile.update --build-arg BASE_IMAGE=aalam-pdf-translator:1.0.0-76 -t pdf-translator:languages .`
-reuses the existing patched native runtime. Record and verify the base image identity
+For an OCR update on an already verified service-76 installation,
+`docker build -f Dockerfile.update --build-arg BASE_IMAGE=aalam-pdf-translator:1.0.0-76-languages -t pdf-translator:scans .`
+reuses the existing patched native runtime and installs Tesseract. Record and verify the base image identity
 and dependency versions before using this recipe. It must not be based on an
 unpatched upstream wheel. The full Dockerfile remains the from-source build recipe;
 its upstream native build may need more than 2 GiB of build RAM. Runtime document
 containers still use the independent 2 GiB resource limit.
+
+## Scans, photos and screenshots
+
+See [docs/OCR.md](docs/OCR.md) for limits, offline provisioning, licenses and checks.
+Printed text is recognized locally with Tesseract; only recognized text reaches the
+selected translation provider after permission. Ruled table cells retain their positions,
+and the raster page underlay retains lines, pictures and colors. Output text is searchable.
+Small camera tilts are straightened. This is reconstruction, not recovery of the source
+Word/Excel file: original fonts, complex perspective, handwriting and every unruled table
+are not guaranteed. Every OCR result requires review, especially names and numbers.

@@ -124,6 +124,8 @@ class DocumentService:
             write_json(work,'plan.json',plan)
             state={'status':'REVIEW','pages':plan['pages'],'characters':sum(map(utf16_length,texts)),
                    'totalParts':len(texts),'completedParts':0}
+            if plan.get('mode') == 'ocr-layout-v1':
+                state['quality']={'version':'pdf-layout-v1','pages':plan['pages'],'tableCells':sum(r['table'] for p in plan['rasterPages'] for r in p['regions']), 'minimumTextSize':None,'reviewRequired':True,'smallTextPages':[], 'ocrUsed':True,'ocrLowConfidencePages':[i+1 for i,p in enumerate(plan['rasterPages']) if any(r['confidence']<90 for r in p['regions'])]}
             write_json(job,'state.json',state)
         else:
             plan=read_json(work,'plan.json',2*1024*1024)
@@ -171,7 +173,7 @@ class DocumentService:
                 self.process(job)
             except Exception as error:
                 code=str(error)
-                safe={'SCAN','OVERFLOW','FONT','CHANGED_VALUES','LIMIT','TRANSLATION_FAILED'}
+                safe={'SCAN','OCR_MODELS','OCR_QUALITY','OVERFLOW','FONT','CHANGED_VALUES','LIMIT','TRANSLATION_FAILED'}
                 try: write_json(job,'state.json',{'status':'FAILED','error':code if code in safe else 'LAYOUT_FAILED'})
                 except (OSError,ValueError): pass
                 work=self.work/job.name

@@ -1,0 +1,112 @@
+{
+  "eng": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+    "sha256": "5dc5d8d640a212c9d6184921ba103b186f50e0fed9ee716c53e6b312b400d747",
+    "bytes": 5199098
+  },
+  "rus": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/rus/4.0.0_best_int/rus.traineddata.gz",
+    "sha256": "eb9be824435f6bb0f993925acb85fd842c8418d6db7613c818e749e619a1ad6d",
+    "bytes": 5053706
+  },
+  "kir": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/kir/4.0.0_best_int/kir.traineddata.gz",
+    "sha256": "9df9e1ff77f27b1b84fc6cebb913d70ea72b11f3344d8a3b4a167eae92e99c17",
+    "bytes": 9928505
+  },
+  "kaz": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/kaz/4.0.0_best_int/kaz.traineddata.gz",
+    "sha256": "472b8b232ac99ea6d84af2e9377ed79effe6bab014b4a2f1e1cefcfae95e7517",
+    "bytes": 4734668
+  },
+  "uzb": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/uzb/4.0.0_best_int/uzb.traineddata.gz",
+    "sha256": "673f17b258b1532249b1d4f294dafeb6c80c4a25da41d0e8d8e9fdcdc0a52a7e",
+    "bytes": 6470711
+  },
+  "uzb_cyrl": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/uzb_cyrl/4.0.0_best_int/uzb_cyrl.traineddata.gz",
+    "sha256": "8b2c5644adab9cedcc5862bc59d0265e4d741b35b494395cd61f417f302722b2",
+    "bytes": 1563525
+  },
+  "tgk": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/tgk/4.0.0_best_int/tgk.traineddata.gz",
+    "sha256": "ee9c8988d756576163b6038468a3108aafdb17c2c7f74980f78e8b96a3eb0bca",
+    "bytes": 2602741
+  },
+  "aze": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/aze/4.0.0_best_int/aze.traineddata.gz",
+    "sha256": "0a685c4b50defb41b26b2bc3d15a70183446ffe80d4d814864053cf16a0d170b",
+    "bytes": 3524855
+  },
+  "hye": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/hye/4.0.0_best_int/hye.traineddata.gz",
+    "sha256": "900f4b38060da01abb515bce07ccb6da2d71168d3d00cd078f918eb15e773af2",
+    "bytes": 3594205
+  },
+  "bel": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/bel/4.0.0_best_int/bel.traineddata.gz",
+    "sha256": "843116b7ad1434c59103532f252e3bce7566551262f796a3f2bb41eaece4ca03",
+    "bytes": 4363344
+  },
+  "kat": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/kat/4.0.0_best_int/kat.traineddata.gz",
+    "sha256": "e431463c52ed976b33ef10fc60b0a03443866e896f9b547c1e156bf1acdbd0a1",
+    "bytes": 2524777
+  },
+  "ukr": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/ukr/4.0.0_best_int/ukr.traineddata.gz",
+    "sha256": "c9bceda0ec7f1cd8dc7642ec62221395066b98359fa0e988d5db82ceae727892",
+    "bytes": 4365622
+  },
+  "chi_sim": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim/4.0.0_best_int/chi_sim.traineddata.gz",
+    "sha256": "9784f7c917c546424b690fcde708ce1f604a4393d08bb51ddab146d7d7c794e6",
+    "bytes": 2471033
+  },
+  "kor": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor/4.0.0_best_int/kor.traineddata.gz",
+    "sha256": "ec1749377d49ac38fb3d3cd05dd5e2a53359d329f359762bc638a81132109992",
+    "bytes": 2208378
+  },
+  "ara": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz",
+    "sha256": "e7d6494e2ef249ee97ad151eb01e0e6ae3aaf429256442ad6af534862a2a8c0f",
+    "bytes": 2495395
+  },
+  "tur": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/tur/4.0.0_best_int/tur.traineddata.gz",
+    "sha256": "f0127d0f3745f9c65e2ae7ec6b23198fbe5aa186a61b35661426f5e1ef9dedd7",
+    "bytes": 4680866
+  },
+  "deu": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz",
+    "sha256": "a1b72cc25753eac167edfef5af4448a8dc34973503a2265c34c84520f896eb03",
+    "bytes": 2070514
+  },
+  "jpn": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn/4.0.0_best_int/jpn.traineddata.gz",
+    "sha256": "1a0175291ea145d4a66be681d1084496f10af938aacab247c5d40b31359a604e",
+    "bytes": 3039374
+  },
+  "fra": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz",
+    "sha256": "bf83833fa957ff0076f6aa93f69e3bdf7b014dea829ea0c0d6be6b48a3ceef6d",
+    "bytes": 1248107
+  },
+  "spa": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz",
+    "sha256": "0062377729b81cc268b1822f09eb1c08c09f3f7f1c6b422540b51555a7eeea70",
+    "bytes": 3379457
+  },
+  "ita": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita/4.0.0_best_int/ita.traineddata.gz",
+    "sha256": "36ec897f5f1f489b257801881286167a79b99a16040c6fbc7e3e30f03821b10b",
+    "bytes": 3126172
+  },
+  "por": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz",
+    "sha256": "42fab1f017aedab69b92bdecc01bbb11166cd3b177575612ee860f8e2825ece0",
+    "bytes": 2422444
+  }
+}

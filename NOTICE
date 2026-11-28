@@ -1,6 +1,11 @@
 Aalam PDF Translator — standalone preview
 Copyright (C) 2026 Aalam contributors
 
+Offline scan processing uses Tesseract (Apache-2.0), its trained data (Apache-2.0),
+Leptonica (BSD-2-Clause), OpenCV (Apache-2.0) and Pillow (HPND plus bundled notices).
+See docs/OCR.md for upstream source and license links. Their notices remain in the
+installed packages; these dependencies/assets are not relicensed by this repository.
+
 The source files in this repository are licensed under AGPL-3.0-only unless a
 file explicitly identifies another license. See LICENSE. This grant applies
 only to this standalone repository, not to any separate Aalam application.
