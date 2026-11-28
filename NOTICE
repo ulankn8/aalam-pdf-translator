@@ -1,0 +1,21 @@
+Aalam PDF Translator — standalone preview
+Copyright (C) 2026 Aalam contributors
+
+The source files in this repository are licensed under AGPL-3.0-only unless a
+file explicitly identifies another license. See LICENSE. This grant applies
+only to this standalone repository, not to any separate Aalam application.
+
+The layout and table-repair code was adapted from Aalam's internal PDF pilot.
+It has been separated from the private messenger API and account/job protocol.
+
+Dependencies retain their own copyright notices and license terms:
+BabelDOC 0.7.1 — AGPL-3.0, https://github.com/funstory-ai/BabelDOC
+PyMuPDF 1.28.2 / MuPDF — AGPL or Artifex commercial terms,
+https://pymupdf.readthedocs.io/en/latest/about.html
+NumPy 2.5.5 — BSD-3-Clause and notices for bundled components,
+https://numpy.org/doc/stable/license.html
+
+No third-party model weights, fonts, customer documents, provider credentials,
+compiled container image or closed Aalam source are included in this source
+repository. Installation fetches dependencies under their own licenses.
+See docs/LICENSING.md before distributing an assembled runtime or hosting it.

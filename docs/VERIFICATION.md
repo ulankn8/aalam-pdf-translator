@@ -1,0 +1,37 @@
+# Standalone verification — 2026-11-28
+
+## Verified
+
+- A newly built `python:3.12-slim-bookworm` container installs dependencies and copies
+  only the four independent runtime source files and license/notice. It contains no
+  Aalam messenger checkout or private API adapter.
+- All 18 unit/contract tests passed in that clean container.
+- Two synthetic native-text PDFs (English and Chinese) completed the entire pipeline
+  in the clean container with networking disabled, read-only root, dropped capabilities,
+  2 GiB memory limit and a private temporary filesystem.
+- The provider was a local reviewed translation catalog. No AI keys, messenger account,
+  database, account API or payment was needed.
+- All 24 table cells across the two examples match expected Russian text/numbers.
+  The page sizes and original stroked table-grid coordinates remain unchanged.
+- English minimum text size: 10.2pt, no small-text warning.
+- Chinese minimum text size: 7.8pt in an expanded body sentence. The quality report
+  correctly sets `reviewRequired: true` and identifies page 1. Table text remains 11pt.
+- Output page images were inspected: no missing table translations, clipped cell text
+  or altered numeric values were observed. The Chinese body-text size is a limitation.
+- Temporary work directories are removed on normal success and handled failure.
+  Existing output directories are refused; failed renders publish no partial output.
+- The mocked provider tests verify denial/revocation, outbound payload, error redaction,
+  refusal/truncation, number preservation, no retries and rejection of redirects.
+- The parser environment excludes provider credentials, account variables and proxies.
+
+## Not established by these tests
+
+- Actual OpenAI model translation quality/availability/cost: no paid live call was made.
+- Robustness for arbitrary documents, scans, complex typography or all languages.
+- A production HTTP service, OS-level parser isolation for networked AI mode, crash
+  recovery, persistent end-user consent, account quotas or cancellation.
+- A legal conclusion about a future private application's integration or a complete
+  corresponding-source offer for a distributed runtime with all native dependencies.
+
+This preview is independently runnable source. It does not enable the old private
+two-pass integration in Aalam and does not claim that such an integration is cleared.

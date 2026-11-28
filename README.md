@@ -1,0 +1,122 @@
+# Aalam PDF Translator
+
+Independent PDF translation preview with layout preservation and ruled-table text repair.
+It accepts a PDF and language pair and produces `translated.pdf` and `quality.json`.
+It runs without the Aalam messenger, accounts, database, wallet, private server or job API.
+
+**Preview, not a production document service.** Validated language pairs are English or
+Chinese to Russian. Scans, full-page images, rotated pages, annotations, forms and signed
+documents are rejected. The current limits are 25 MB, 40 pages, 50,000 UTF-16 units,
+200 text blocks and 4,000 units per block. Complex/unruled tables are not guaranteed.
+Check the final PDF visually, especially names, numbers and small text.
+
+## Installation
+
+Use Python 3.12 on Linux or macOS. A disposable environment is recommended.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt -c requirements-tested.lock
+```
+
+`requirements-tested.lock` records the tested Linux environment, not a cross-platform
+hash-locked build. `docs/dependencies-tested.json` records installed package metadata.
+
+BabelDOC needs local model/font/CMap/tokenizer assets. Review their independent licenses
+in [LICENSING](docs/LICENSING.md) before acquiring or redistributing them. This explicit
+preparation step downloads assets; document processing itself does not auto-download:
+
+```sh
+python -c 'from babeldoc.assets.assets import warmup; warmup()'
+python scripts/inventory_assets.py "$HOME/.cache/babeldoc" > assets-local.json
+```
+
+Compare the asset identities to `docs/assets-tested.json`. Use a legally usable Unicode
+font with Cyrillic coverage for table output (for example, a locally installed DejaVu Sans).
+No fonts, model binaries, documents or container images are distributed in this repository.
+
+## Translate using OpenAI
+
+Provide your own OpenAI API key privately as `OPENAI_API_KEY` in the runner environment;
+do not put it in source, shell arguments or document files. Select a text model available
+to your account. No paid request is made by installation or the test suite.
+
+Before selecting `--allow-ai-data`, read [PRIVACY](docs/PRIVACY.md). Extracted text,
+including table text and any personal data in it, is sent to **OpenAI** for translation.
+The original PDF, images, filename and messenger account are not sent to the provider.
+Calls are chargeable under your provider agreement. Without the flag, sending is blocked.
+
+```sh
+python translate_pdf.py original.pdf result \
+  --source en --target ru \
+  --font /path/to/DejaVuSans.ttf \
+  --openai-model YOUR_AVAILABLE_TEXT_MODEL --allow-ai-data
+```
+
+The result directory must not already exist. `quality.json` reports the input hash,
+language pair, selected provider, consent disclosure version, table cell count and
+whether small text needs review. It contains no extracted or translated document text.
+There is no automatic retry or resume; a failed/timeout request can still incur a
+provider charge. Do not blindly restart expensive jobs.
+
+## Offline catalog mode and reproducible examples
+
+A local JSON catalog maps exact extracted source strings to translations. This mode
+is useful for human-reviewed translation catalogs and deterministic layout tests. It
+is **not evidence of live AI translation quality**. Missing entries fail the job.
+
+```sh
+python scripts/make_fixtures.py
+python translate_pdf.py output/fixtures/en.pdf output/check-en \
+  --source en --target ru --catalog output/fixtures/en.json \
+  --font /path/to/DejaVuSans.ttf
+python translate_pdf.py output/fixtures/zh.pdf output/check-zh \
+  --source zh --target ru --catalog output/fixtures/zh.json \
+  --font /path/to/DejaVuSans.ttf
+python scripts/verify_fixtures.py
+python -m unittest discover -s tests -v
+```
+
+The generated examples contain invented product names and amounts. Verification checks
+all 24 table cells across both documents, table/page geometry and numbers, and exports
+page images for inspection. Generated PDFs/images remain ignored by Git.
+
+## Container
+
+Build locally with `docker build -t aalam-pdf-translator:preview .`. Provision assets
+separately, then mount only the required input, result folder and immutable assets.
+For offline catalogs, use `--network none`, a read-only filesystem, private `/tmp`,
+a memory limit and `--cap-drop ALL`. Override the entrypoint to run tests if needed.
+The image is not published by this repository.
+
+## Design and boundaries
+
+1. The runner creates a private temporary copy of the input.
+2. A bounded subprocess plans layout and collects text, with a fresh per-job cache.
+3. The runner translates with its own provider. It does not call the Aalam backend.
+4. A second local pass restores layout, repairs detected table cells, preserves numbers
+   and checks minimum text size. Missing blocks or overflow fail instead of silently
+   returning a partially translated file.
+5. Only the complete PDF and quality report leave the tool. Temporary text, plans and
+   logs are removed on ordinary success or failure.
+
+Internal plans and segment maps belong entirely to this repository. They are not a
+public integration API. A future client should exchange whole documents and results;
+it must not import layout internals or manage the internal translation stages.
+
+The parser receives no API credentials. Its Python sockets are disabled as defense in
+depth; **this is not a security sandbox against native-code exploits**. For untrusted
+documents in production, provision an OS-enforced isolated parser, egress restrictions,
+authentication, durable consent/revocation, quotas, cancellation and crash cleanup.
+This CLI does not open a web port and is not a ready-to-expose HTTP server.
+
+## License and source availability
+
+This repository's code is **AGPL-3.0-only**, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Dependencies and assets retain their own terms. This license grant applies only to this
+standalone repository; it does not change the license of a separate application.
+Publishing this source preview is not a legal conclusion about every future integration.
+Before hosting a modified AGPL service or distributing an assembled runtime, establish
+the complete corresponding-source/notice offer for that actual deployment and give
+users a prominent working source link. See [LICENSING](docs/LICENSING.md).

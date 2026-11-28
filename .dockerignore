@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!requirements-tested.lock
+!layout_worker.py
+!runtime.py
+!providers.py
+!translate_pdf.py
+!LICENSE
+!NOTICE

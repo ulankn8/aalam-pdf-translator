@@ -1,0 +1,4 @@
+# The evaluated layout engine, pinned for the two-pass protocol.
+babeldoc==0.7.1
+PyMuPDF==1.28.2
+numpy==2.5.5
