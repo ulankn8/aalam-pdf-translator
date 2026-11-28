@@ -5,8 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-co
 RUN useradd --uid 1000 --create-home worker
 WORKDIR /translator
 COPY requirements.txt requirements-tested.lock ./
-RUN pip install --no-cache-dir -r requirements.txt -c requirements-tested.lock
-COPY layout_worker.py runtime.py providers.py translate_pdf.py LICENSE NOTICE ./
+RUN python -m pip install --no-cache-dir --upgrade pip==26.2 && pip install --no-cache-dir -r requirements.txt -c requirements-tested.lock
+COPY layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE ./
 USER worker
 ENV PYTHONDONTWRITEBYTECODE=1
 ENTRYPOINT ["python", "/translator/translate_pdf.py"]

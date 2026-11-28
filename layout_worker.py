@@ -13,7 +13,7 @@ import re
 import socket
 import threading
 
-MAX_BYTES = 25 * 1024 * 1024
+MAX_BYTES = 70 * 1024 * 1024
 MAX_PAGES = 40
 MAX_PARTS = 200
 VERSION = "pdf-layout-v1"
@@ -61,12 +61,13 @@ def offline():
 def preflight(path):
     import pymupdf as fitz
     if not path.is_file() or not 0 < path.stat().st_size <= MAX_BYTES:
-        raise ValueError("Choose a PDF no larger than 25 MB")
+        raise ValueError("Choose a PDF no larger than 70 MB")
     with fitz.open(path) as doc:
         if not doc.is_pdf or doc.needs_pass or not 0 < len(doc) <= MAX_PAGES:
             raise ValueError("Choose an unencrypted PDF with 1–40 pages")
         if doc.embfile_count() or doc.get_sigflags() > 0:
             raise ValueError("Attachments/signed PDFs are outside the layout pilot")
+        reject_active_content(doc)
         characters = 0
         for page in doc:
             text = page.get_text().strip()
@@ -83,6 +84,20 @@ def preflight(path):
         if not 1 <= characters <= 50000:
             raise ValueError("PDF must contain 1–50,000 characters")
         return len(doc)
+
+
+def reject_active_content(doc):
+    # Reject document-level actions as well as forms/annotations. Network isolation
+    # protects the parser, but exported PDFs must not carry active content to a viewer.
+    forbidden = re.compile(r"/(?:JavaScript|JS|Launch|OpenAction|AA|EmbeddedFile|RichMedia|XFA|SubmitForm|ImportData|GoToR)(?=[\s/<>()\[\]]|$)")
+    if doc.xref_length() > 100000:
+        raise ValueError("PDF object limit exceeded")
+    for number in range(1, doc.xref_length()):
+        value = doc.xref_object(number)
+        # PDF names can spell letters as #xx; decode before checking keys.
+        value = re.sub(r"#([0-9A-Fa-f]{2})", lambda match: chr(int(match[1],16)), value)
+        if forbidden.search(value):
+            raise ValueError("Active PDF content is unsupported")
 
 
 def cells(path):
@@ -268,6 +283,7 @@ def render(path, plan, translations, work, destination, font):
     audit = restore_cells(path, base, destination, plan["cells"], translations, font)
     import pymupdf as fitz
     with fitz.open(destination) as doc:
+        reject_active_content(doc)
         small_pages = []
         minimum = None
         for index, page in enumerate(doc):

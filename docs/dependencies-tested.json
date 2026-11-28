@@ -518,7 +518,7 @@
   },
   {
     "name": "pip",
-    "version": "25.0.1",
+    "version": "26.2",
     "license": "MIT",
     "projectUrls": [
       "Homepage, https://pip.pypa.io/",

@@ -33,8 +33,7 @@ mutable branches. Record and compare downloaded hashes before deployment.
   reserved names and any embedding/redistribution conditions of each actual font.
 - ONNX model used: https://huggingface.co/wybxc/DocLayout-YOLO-DocStructBench-onnx
 - Original model: https://huggingface.co/juliozhao/DocLayout-YOLO-DocStructBench
-  A converted model's license label is not by itself proof that all underlying rights
-  are cleared. Verify upstream training/model redistribution terms for production.
+  Both the original model card and its converted ONNX model card were checked on 2026-11-28 and declare Apache-2.0. Preserve the model attribution and license. This does not establish rights to arbitrary documents submitted by a user.
 - CMaps and tokenizer resources also require their original notices. The inventory
   identifies bytes; it does not assert a single license applies to all assets.
 - Example generation uses PyMuPDF's built-in CJK font. No Apple system font is copied.
@@ -49,7 +48,7 @@ shared document plan is required. The public boundary is a complete input PDF pl
 languages and a complete result PDF/report. The program can be used by itself.
 
 The old two-pass messenger integration is not activated or silently replaced by this
-repository. A future client integration must be evaluated as actually implemented.
+repository. The current private-file service exchanges a whole PDF/result with callers and plain text batches with a language broker; internal PDF plans are not part of either interface. Evaluate each client integration as actually implemented.
 Do not claim that any use of separate processes, HTTP, containers or servers is
 automatically exempt from copyleft obligations.
 

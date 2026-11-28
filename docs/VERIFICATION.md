@@ -35,3 +35,14 @@
 
 This preview is independently runnable source. It does not enable the old private
 two-pass integration in Aalam and does not claim that such an integration is cleared.
+
+## Private file-service checks, 2026-11-28
+
+24 Python tests passed, including unpublished-upload races, symlink rejection, bounded
+reads, confirmation before publishing text, malformed plans and active PDF actions.
+The isolated service processed English and Chinese synthetic PDFs with a local catalog.
+The English input was padded to exactly 70 MiB to exercise the input boundary. Both
+finished with 12 table cells. English minimum text was 10.2 pt; Chinese 7.8 pt and correctly
+reported reviewRequired. No customer files or external translation requests were used.
+The package audit found the base image's old pip; the Dockerfile and lock now update it
+before installing dependencies. Subsequent build/audit results must be recorded separately.

@@ -6,7 +6,7 @@ It runs without the Aalam messenger, accounts, database, wallet, private server 
 
 **Preview, not a production document service.** Validated language pairs are English or
 Chinese to Russian. Scans, full-page images, rotated pages, annotations, forms and signed
-documents are rejected. The current limits are 25 MB, 40 pages, 50,000 UTF-16 units,
+documents are rejected. The current limits are 70 MB, 40 pages, 50,000 UTF-16 units,
 200 text blocks and 4,000 units per block. Complex/unruled tables are not guaranteed.
 Check the final PDF visually, especially names, numbers and small text.
 
@@ -120,3 +120,11 @@ Publishing this source preview is not a legal conclusion about every future inte
 Before hosting a modified AGPL service or distributing an assembled runtime, establish
 the complete corresponding-source/notice offer for that actual deployment and give
 users a prominent working source link. See [LICENSING](docs/LICENSING.md).
+
+## Isolated complete-document service
+
+The optional private file service and generic text broker are documented in
+[docs/SERVICE.md](docs/SERVICE.md). Parsing and rendering run in separate containers
+without network, credentials, other documents, or access to the container engine.
+Use the supplied catalog broker to reproduce the full flow without any messenger.
+The input limit is 70 MiB. Existing page, text and output limits still apply.
