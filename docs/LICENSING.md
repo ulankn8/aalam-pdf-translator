@@ -73,7 +73,7 @@ The `service-76` GitHub release includes the exact project revision, all three n
 
 ### Multilingual update
 
-`service-76-languages` publishes the changed service, renderer, language allowlist and
+`service-76-languages-r1` publishes the changed service, renderer, language allowlist and
 reproducible tests. Dependency versions, assets and native patches remain those of
 `service-76`; its upstream source bundle and notices apply unchanged. No additional
 proprietary fonts, user files, API credentials or private Aalam code are included.

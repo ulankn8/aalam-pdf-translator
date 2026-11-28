@@ -116,7 +116,7 @@ This CLI does not open a web port and is not a ready-to-expose HTTP server.
 
 ## Deployed source and security patch
 
-The hosted revision is published as [service-76-languages](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76-languages). The unchanged upstream source archives, checksums and notices remain available in [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
+The hosted revision is published as [service-76-languages-r1](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76-languages-r1). The unchanged upstream source archives, checksums and notices remain available in [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
 
 The Docker build compiles PyMuPDF 1.28.2 against MuPDF 1.28.2 with upstream fix `3984925b660afb8a781ddf504021e91be1bc671e`. Two Python 3 compatibility patches are also included. Native source downloads are SHA-256 verified using `docs/native-source.json`. This backport addresses the identified signature-lock double free; it is not a claim that the parser is free of every vulnerability. Keep the per-document OS isolation enabled.
 
@@ -153,3 +153,11 @@ catalogs for all 22 targets (page/grid/numbers/text). This validates rendering, 
 quality of machine translation. Run it inside the built image with this repository at
 `/translator`, the synthetic English fixture at `/fixtures/en.pdf`, verified assets at
 `/assets`, and a fresh writable result directory.
+
+For a language-code-only update on an already verified service-76 installation,
+`docker build -f Dockerfile.update --build-arg BASE_IMAGE=aalam-pdf-translator:1.0.0-76 -t pdf-translator:languages .`
+reuses the existing patched native runtime. Record and verify the base image identity
+and dependency versions before using this recipe. It must not be based on an
+unpatched upstream wheel. The full Dockerfile remains the from-source build recipe;
+its upstream native build may need more than 2 GiB of build RAM. Runtime document
+containers still use the independent 2 GiB resource limit.

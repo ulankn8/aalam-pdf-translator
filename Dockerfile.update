@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Reuse an operator-verified service-76 runtime with identical dependency versions
+# and all native patches. Never use this with an unpatched upstream PyMuPDF image.
+ARG BASE_IMAGE=aalam-pdf-translator:1.0.0-76
+FROM ${BASE_IMAGE}
+COPY languages.py layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE /translator/
