@@ -5,6 +5,8 @@ The independent runner translates segments using its own selected provider.
 This process may only read local model/font assets and a private per-job directory.
 """
 import argparse
+from languages import valid_pair, engine_language
+from html import escape
 import hashlib
 import json
 import os
@@ -100,7 +102,7 @@ def reject_active_content(doc):
             raise ValueError("Active PDF content is unsupported")
 
 
-def cells(path):
+def cells(path, language=None):
     import pymupdf as fitz
     result = []
     with fitz.open(path) as doc:
@@ -109,6 +111,10 @@ def cells(path):
                 for row, texts in zip(table.rows, table.extract()):
                     for rect, text in zip(row.cells, texts):
                         if rect is not None:
+                            # Table extraction sorts glyphs by x and reverses Arabic words.
+                            # Preserve the original text stream order for RTL sources.
+                            if language == "ar":
+                                text = page.get_textbox(fitz.Rect(rect))
                             result.append({"page": index, "rect": list(rect), "text": " ".join((text or "").split())})
     # Tables are not assumed to exist. Unruled tables remain under BabelDOC's paragraph layout.
     return result
@@ -169,7 +175,6 @@ def layout(path, source, target, work, collected, translations=None):
     from babeldoc.format.pdf.high_level import translate
     from babeldoc.format.pdf.translation_config import TranslationConfig, WatermarkOutputMode
     translator = make_translator(source, target, collected, translations)
-    engine_language = lambda value: "zh-CN" if value == "zh" else value
     config = TranslationConfig(
         translator=translator, input_file=path, lang_in=engine_language(source), lang_out=engine_language(target),
         doc_layout_model=None, output_dir=work / "output", working_dir=work / "work",
@@ -188,26 +193,85 @@ def layout(path, source, target, work, collected, translations=None):
 
 
 def prepare(path, source, target, work, destination):
+    if not valid_pair(source, target):
+        raise ValueError("Unsupported document language")
     pages = preflight(path)
     collected = {}
-    layout(path, source, target, work, collected)
-    table_cells = cells(path)
+    table_cells = cells(path, source)
+    shaped_blocks = paragraph_regions(path, table_cells) if "ar" in (source, target) else []
+    if "ar" not in (source, target):
+        layout(path, source, target, work, collected)
     collector = make_translator(source, target, collected)
-    for cell in table_cells:
+    for cell in table_cells + shaped_blocks:
         if cell["text"]:
             collector.translate(cell["text"])
     if not collected:
         raise ValueError("No translatable text found")
     plan = {"version": VERSION, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "source": source, "target": target, "pages": pages, "cells": table_cells,
+            "source": source, "target": target, "pages": pages, "cells": table_cells, "shapedBlocks": shaped_blocks,
             "segments": [{"id": key, "text": collected[key]} for key in sorted(collected)]}
     private_json(destination, plan)
     return plan
 
 
-def restore_cells(original, base, destination, table_cells, translations, font_path):
+def paragraph_regions(path, table_cells):
+    """Keep original text regions for scripts needing shaping/bidirectional layout."""
+    import pymupdf as fitz
+    regions = []
+    with fitz.open(path) as doc:
+        for index, page in enumerate(doc):
+            tables = [fitz.Rect(c["rect"]) for c in table_cells if c["page"] == index]
+            blocks = page.get_text("dict")["blocks"]
+            for block in blocks:
+                if block.get("type") != 0:
+                    continue
+                lines = [line for line in block.get("lines", [])
+                         if not any(fitz.Rect(line["bbox"]).intersects(r) for r in tables)]
+                if not lines:
+                    continue
+                text = " ".join("".join(s["text"] for s in line["spans"]) for line in lines).strip()
+                if not needs_translation(text):
+                    continue
+                rect = fitz.Rect(lines[0]["bbox"])
+                for line in lines[1:]: rect |= fitz.Rect(line["bbox"])
+                # Expand only into verified empty vertical space, never across another block/table/image.
+                obstacles = tables + [fitz.Rect(b["bbox"]) for b in blocks if b is not block]
+                below = [r.y0 for r in obstacles if r.y0 >= rect.y1 and r.x0 < rect.x1 and r.x1 > rect.x0]
+                rect.y1 = min(rect.y1 + 36, min(below, default=page.rect.y1) - 3, page.rect.y1 - 3)
+                regions.append({"page": index, "rect": list(rect), "text": text,
+                                "paragraph": True, "fontSize": max(s["size"] for l in lines for s in l["spans"])})
+    return regions
+
+
+def cell_font(font_path, language):
+    # Dedicated CJK faces; DejaVu for Latin/Cyrillic/Armenian/Georgian/Arabic.
+    # The universal merged font has conflicting ToUnicode mappings for some
+    # shaped glyphs. Use unmerged fonts so copied text remains correct.
+    root = Path.home() / ".cache/babeldoc/fonts"
+    preferred = {"zh":"SourceHanSansCN-Regular.ttf", "ja":"SourceHanSansJP-Regular.ttf",
+                 "ko":"SourceHanSansKR-Regular.ttf"}.get(language)
+    if preferred:
+        candidate = root / preferred
+        if not candidate.is_file():
+            raise ValueError("Required CJK font is not provisioned")
+        return candidate
+    return Path(font_path)
+
+
+def text_box(page, rect, text, size, font_path, language, color=(0,0,0)):
+    import pymupdf as fitz
+    # Escape ALL provider/document text: HTML is our renderer, never executable input.
+    rtl = language == "ar" and needs_translation(text)
+    css = f"@font-face {{font-family:PdfTable;src:url('{font_path.name}');}} body {{margin:0;font-family:PdfTable;font-size:{size}pt;color:rgb({','.join(str(round(c*255)) for c in color)});}} div {{margin:0;line-height:1.15;text-align:{'right' if rtl else 'left'};}}"
+    html = f'<div dir="{"rtl" if rtl else "ltr"}" lang="{engine_language(language)}">{escape(text)}</div>'
+    return page.insert_htmlbox(rect, html, css=css, archive=fitz.Archive(str(font_path.parent)), scale_low=1)[0]
+
+
+def restore_cells(original, base, destination, table_cells, translations, font_path, language="ru"):
+
     import numpy as np
     import pymupdf as fitz
+    font_path = cell_font(font_path, language)
     font = fitz.Font(fontfile=str(font_path))
     audit = []
     with fitz.open(original) as source, fitz.open(base) as result:
@@ -226,7 +290,7 @@ def restore_cells(original, base, destination, table_cells, translations, font_p
                 if any(not font.has_glyph(ord(c)) for c in translated if not c.isspace()):
                     raise ValueError("Configured font does not cover the translated cell")
                 rect = fitz.Rect(cell["rect"])
-                content = rect + (7, 7, -7, -5)
+                content = rect if cell.get("paragraph") else rect + (7, 7, -7, -5)
                 if content.is_empty:
                     raise ValueError("Cell too small to render readably")
                 pix = page.get_pixmap(clip=rect + (2, 2, -2, -2), colorspace=fitz.csRGB)
@@ -236,25 +300,27 @@ def restore_cells(original, base, destination, table_cells, translations, font_p
                 if counts[at] / len(pixels) < .5:
                     raise ValueError("Table background requires manual review")
                 fill = tuple(float(c) / 255 for c in colors[at])
-                with fitz.open() as probe:
-                    probe_page = probe.new_page(width=page.rect.width, height=page.rect.height)
-                    probe_page.insert_font(fontname="PdfTable", fontfile=str(font_path))
-                    size = next((n / 4 for n in range(44, 31, -1)
-                                 if probe_page.new_shape().insert_textbox(content, translated,
-                                    fontname="PdfTable", fontsize=n / 4) >= 0), None)
+                size = None
+                largest = min(48, cell.get("fontSize", 11))
+                for n in range(round(largest * 4), 31, -1):
+                    with fitz.open() as probe:
+                        probe_page = probe.new_page(width=page.rect.width, height=page.rect.height)
+                        if text_box(probe_page, content, translated, n / 4, font_path, language) >= 0:
+                            size = n / 4
+                            break
                 if size is None:
                     raise ValueError("Table translation does not fit at 8pt or larger")
-                staged.append((rect, content, translated, size, fill))
+                staged.append((rect, content, translated, size, fill, bool(cell.get("paragraph"))))
                 audit.append({"page": page_index + 1, "cell": list(rect), "fontSize": size,
-                              "numericUnchanged": bool(text) and not needs_translation(text)})
-            for rect, _, _, _, fill in staged:
-                target.add_redact_annot(rect + (1.5, 1.5, -1.5, -1.5), fill=fill)
+                              "numericUnchanged": bool(text) and not needs_translation(text), "paragraph": cell.get("paragraph",False)})
+            for rect, _, _, _, fill, paragraph in staged:
+                erase = rect if paragraph else rect + (1.5, 1.5, -1.5, -1.5)
+                target.add_redact_annot(erase, fill=fill)
             if staged:
                 target.apply_redactions(images=0, graphics=0)
-                target.insert_font(fontname="PdfTable", fontfile=str(font_path))
-            for _, content, text, size, fill in staged:
+            for _, content, text, size, fill, _ in staged:
                 color = (1, 1, 1) if sum(fill) < 1.5 else (0, 0, 0)
-                if target.insert_textbox(content, text, fontname="PdfTable", fontsize=size, color=color) < 0:
+                if text_box(target, content, text, size, font_path, language, color) < 0:
                     raise ValueError("Table overflow")
         result.subset_fonts()
         result.save(destination, garbage=4, deflate=True)
@@ -274,13 +340,18 @@ def render(path, plan, translations, work, destination, font):
         if key != segment_id(text):
             raise ValueError("Invalid segment identity")
         check_translation(text, translations[key])
-    if plan["cells"] != cells(path):
+    if plan["cells"] != cells(path, plan["source"]):
         raise ValueError("Table plan no longer matches PDF")
+    if not valid_pair(plan["source"], plan["target"]):
+        raise ValueError("Unsupported document language")
+    shaped = paragraph_regions(path, plan["cells"]) if "ar" in (plan["source"], plan["target"]) else []
+    if plan.get("shapedBlocks", []) != shaped:
+        raise ValueError("Paragraph plan no longer matches PDF")
     collected = {}
-    base = layout(path, plan["source"], plan["target"], work, collected, translations)
+    base = path if "ar" in (plan["source"], plan["target"]) else layout(path, plan["source"], plan["target"], work, collected, translations)
     if set(collected) - set(segments):
         raise ValueError("Layout engine changed translation requests")
-    audit = restore_cells(path, base, destination, plan["cells"], translations, font)
+    audit = restore_cells(path, base, destination, plan["cells"] + shaped, translations, font, plan["target"])
     import pymupdf as fitz
     with fitz.open(destination) as doc:
         reject_active_content(doc)
@@ -294,7 +365,7 @@ def render(path, plan, translations, work, destination, font):
                 minimum = min(minimum if minimum is not None else 1000, min(sizes))
                 if min(sizes) < 8:
                     small_pages.append(index + 1)
-    quality = {"version": VERSION, "pages": plan["pages"], "tableCells": len(audit),
+    quality = {"version": VERSION, "pages": plan["pages"], "tableCells": sum(not c["paragraph"] for c in audit),
                "minimumTextSize": round(minimum, 2) if minimum is not None else None,
                "reviewRequired": bool(small_pages), "smallTextPages": small_pages}
     private_json(destination.with_suffix(".quality.json"), quality)

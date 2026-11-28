@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import time
+from languages import valid_pair
 from providers import CatalogTranslator, OpenAITranslator, DISCLOSURE
 from service import JOB, read_json, write_json
 
@@ -16,7 +17,7 @@ def process(spool,provider):
             task=read_json(job,'task.json',4096)
             if time.time()>task['expires']: continue
             request=read_json(job,'translation-request.json',1024*1024)
-            if request['source'] not in ('en','zh') or request['target']!='ru' or not 1<=len(request['texts'])<=200:
+            if not valid_pair(request['source'], request['target']) or not 1<=len(request['texts'])<=200:
                 raise ValueError('Invalid batch')
             if any(not isinstance(t,str) or not t or len(t.encode('utf-16-le'))//2>4000 for t in request['texts']):
                 raise ValueError('Invalid text')

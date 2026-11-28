@@ -69,3 +69,11 @@ assurance of legal compliance for an as-yet-unimplemented private client integra
 ## Hosted service 76 source offer
 
 The `service-76` GitHub release includes the exact project revision, all three native patches, build instructions, upstream source archives and applicable collected notices. Runtime images and customer documents are not published. The dependency manifest identifies upstream archives and versions; ONNX Runtime is an unmodified MIT-licensed wheel whose upstream project URL is recorded separately because the matching source tag was unavailable when this release was assembled. No claim is made that the source bundle is a distributable complete container image. Users of the hosted service can obtain these sources without an account or charge.
+
+
+### Multilingual update
+
+`service-76-languages` publishes the changed service, renderer, language allowlist and
+reproducible tests. Dependency versions, assets and native patches remain those of
+`service-76`; its upstream source bundle and notices apply unchanged. No additional
+proprietary fonts, user files, API credentials or private Aalam code are included.

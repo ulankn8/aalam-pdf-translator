@@ -46,3 +46,26 @@ finished with 12 table cells. English minimum text was 10.2 pt; Chinese 7.8 pt a
 reported reviewRequired. No customer files or external translation requests were used.
 The package audit found the base image's old pip; the Dockerfile and lock now update it
 before installing dependencies. Subsequent build/audit results must be recorded separately.
+
+
+## Multilingual update — 2026-11-28
+
+- The allowlist accepts all 22 document languages as source or target. This replaces
+  the initial en/zh-to-ru restriction; it is not a claim of perfect layout on every PDF.
+- The final synthetic catalog run passed 22 targets: 264 table cells, all headings
+  and paragraphs, unchanged page/grid geometry and numeric values.
+- Kyrgyz, Chinese and Arabic source fixtures also passed translation back to English.
+  These are fresh synthetic fixtures; the upstream engine rejects its own marked PDFs.
+- Arabic uses HarfBuzz-shaped text with Unicode-normalized copyable text, including
+  lam/alif ligatures. Table extraction's visual glyph order is accounted for only in
+  the test comparator; the document text stream is checked in logical reading order.
+- Inspected rendered Kyrgyz, Chinese, Japanese, Korean, Armenian, Georgian and Arabic
+  pages. No clipped table text or missing characters in these examples.
+- 30 unit/security tests pass, including escaped HTML, font mapping, RTL source
+  extraction, explicit language validation and non-overlapping paragraph regions.
+- The public tests use local catalogs. They do not contact an AI or validate the
+  linguistic quality of arbitrary machine translations.
+
+Limits remain: native-text PDFs only, 70 MiB input, 40 pages, 50,000 UTF-16 units,
+10 MiB output. Dense, scanned, interactive and mixed-direction documents require
+separate handling or manual review. Dependencies and native security patches unchanged.

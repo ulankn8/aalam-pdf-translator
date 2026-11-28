@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Standalone translation providers. No messenger accounts or private API."""
+from languages import valid_pair
 import json
 import os
 import re
@@ -71,8 +72,8 @@ class OpenAITranslator:
     def translate(self, text, source, target):
         if not self.allowed:
             raise ProviderError("AI processing permission was revoked")
-        if source not in ("en", "zh") or target != "ru":
-            raise ProviderError("Unverified language pair")
+        if not valid_pair(source, target):
+            raise ProviderError("Unsupported language pair")
         payload = {
             "model": self.model,
             "store": False,

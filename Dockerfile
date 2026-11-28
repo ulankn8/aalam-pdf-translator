@@ -17,7 +17,7 @@ COPY requirements.txt requirements-tested.lock ./
 RUN python -m pip install --no-cache-dir --upgrade pip==26.2 && pip install --no-cache-dir -r requirements.txt -c requirements-tested.lock
 COPY --from=patched-native /wheels /wheels
 RUN pip install --no-cache-dir --no-deps --force-reinstall /wheels/*.whl && rm -rf /wheels
-COPY layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE ./
+COPY languages.py layout_worker.py runtime.py providers.py translate_pdf.py sandbox_entry.py LICENSE NOTICE ./
 USER worker
 ENV PYTHONDONTWRITEBYTECODE=1
 ENTRYPOINT ["python", "/translator/translate_pdf.py"]

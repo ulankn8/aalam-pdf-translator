@@ -7,6 +7,7 @@ An optional separate language service receives only ordinary text batches.
 import argparse
 import base64
 import hashlib
+from languages import valid_pair
 import json
 import os
 from pathlib import Path
@@ -100,7 +101,7 @@ class DocumentService:
         # The client publishes task.json last. An upload directory alone is not a job.
         if not (job/'task.json').exists(): return
         task=read_json(job,'task.json',4096)
-        if task.get('source') not in ('en','zh') or task.get('target')!='ru': raise ValueError('Unsupported pair')
+        if not valid_pair(task.get('source'), task.get('target')): raise ValueError('Unsupported pair')
         if type(task.get('expires')) not in (int,float) or time.time()>task['expires'] or task['expires']>time.time()+8*86400:
             raise ValueError('Expired job')
         state=read_json(job,'state.json',4096) if (job/'state.json').exists() else {'status':'QUEUED'}

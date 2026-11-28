@@ -2,6 +2,7 @@
 """Translate a PDF independently: document + languages -> PDF and quality report."""
 import argparse
 import hashlib
+from languages import LANGUAGES, valid_pair
 import json
 import os
 from pathlib import Path
@@ -17,15 +18,15 @@ from runtime import run_worker
 
 def translate(input_path, output_dir, source, target, font, assets, provider):
     """No internal plan/segments cross this tool's public file boundary."""
-    if source not in ("en", "zh") or target != "ru":
-        raise ValueError("This preview validates en/zh to ru only")
+    if not valid_pair(source, target):
+        raise ValueError("Unsupported document language")
     input_path, output_dir, font, assets = map(Path, (input_path, output_dir, font, assets))
     if output_dir.exists():
         raise ValueError("Choose a new result directory; existing files are never overwritten")
     if not font.is_file() or not assets.is_dir():
         raise ValueError("Provision local model assets and a legally usable Unicode font first")
     if not input_path.is_file() or not 0 < input_path.stat().st_size <= MAX_BYTES:
-        raise ValueError("Choose a PDF no larger than 25 MB")
+        raise ValueError("Choose a PDF no larger than 70 MB")
     # All temporary documents, plans, text and logs are private and removed on return/error.
     with tempfile.TemporaryDirectory(prefix="pdf-translate-") as temp:
         root = Path(temp)
@@ -79,8 +80,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=DISCLOSURE)
     parser.add_argument("input", type=Path)
     parser.add_argument("output_dir", type=Path)
-    parser.add_argument("--source", choices=("en", "zh"), required=True)
-    parser.add_argument("--target", choices=("ru",), required=True)
+    parser.add_argument("--source", choices=LANGUAGES, required=True)
+    parser.add_argument("--target", choices=LANGUAGES, required=True)
     parser.add_argument("--font", type=Path, required=True)
     parser.add_argument("--assets", type=Path, default=Path.home() / ".cache/babeldoc")
     group = parser.add_mutually_exclusive_group(required=True)

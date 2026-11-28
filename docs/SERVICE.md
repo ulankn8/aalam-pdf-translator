@@ -39,7 +39,8 @@ should adapt ownership deliberately. No public HTTP endpoint is provided by this
 - Caller removes completed/expired job directories. Private work is deleted after success,
   failure or cancellation. Source and output retention is a caller policy, not indefinite.
 
-Only English/Chinese to Russian are verified. Input: 70 MiB, 40 pages, 50,000 UTF-16 units,
+All 22 language codes in `languages.py` are accepted in both directions. The language
+renderer tests use synthetic local catalogs; arbitrary documents are not guaranteed. Input: 70 MiB, 40 pages, 50,000 UTF-16 units,
 200 text blocks. Output: 10 MiB. Scans/full-page images, signatures, annotations, attachments,
 active actions and encrypted PDFs are refused. Use a separate OCR workflow for scans.
 

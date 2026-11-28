@@ -17,3 +17,5 @@
 !patches/mupdf-709768.patch
 !patches/mupdf-python3.patch
 !patches/pymupdf-python3.patch
+
+!languages.py

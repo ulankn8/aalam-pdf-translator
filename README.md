@@ -4,8 +4,9 @@ Independent PDF translation preview with layout preservation and ruled-table tex
 It accepts a PDF and language pair and produces `translated.pdf` and `quality.json`.
 It runs without the Aalam messenger, accounts, database, wallet, private server or job API.
 
-**Limited rollout: verify each result before use.** Validated language pairs are English or
-Chinese to Russian. Scans, full-page images, rotated pages, annotations, forms and signed
+**Limited rollout: verify each result before use.** Source and target can be any of the
+22 document languages in `languages.py`, including Kyrgyz, Chinese and Arabic.
+Scans, full-page images, rotated pages, annotations, forms and signed
 documents are rejected. The current limits are 70 MB, 40 pages, 50,000 UTF-16 units,
 200 text blocks and 4,000 units per block. Complex/unruled tables are not guaranteed.
 Check the final PDF visually, especially names, numbers and small text.
@@ -33,7 +34,9 @@ python scripts/inventory_assets.py "$HOME/.cache/babeldoc" > assets-local.json
 ```
 
 Compare the asset identities to `docs/assets-tested.json`. Use a legally usable Unicode
-font with Cyrillic coverage for table output (for example, a locally installed DejaVu Sans).
+font with Latin, Cyrillic, Armenian, Georgian and Arabic coverage for table output
+(the deployed runtime uses DejaVu Sans). Chinese, Japanese and Korean table output uses
+the corresponding Source Han Sans TrueType faces from the verified offline assets.
 No fonts, model binaries, documents or container images are distributed in this repository.
 
 ## Translate using OpenAI
@@ -113,7 +116,7 @@ This CLI does not open a web port and is not a ready-to-expose HTTP server.
 
 ## Deployed source and security patch
 
-The hosted revision is published as [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). The release includes upstream source archives, checksums and notices. Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
+The hosted revision is published as [service-76-languages](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76-languages). The unchanged upstream source archives, checksums and notices remain available in [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
 
 The Docker build compiles PyMuPDF 1.28.2 against MuPDF 1.28.2 with upstream fix `3984925b660afb8a781ddf504021e91be1bc671e`. Two Python 3 compatibility patches are also included. Native source downloads are SHA-256 verified using `docs/native-source.json`. This backport addresses the identified signature-lock double free; it is not a claim that the parser is free of every vulnerability. Keep the per-document OS isolation enabled.
 
@@ -134,3 +137,19 @@ The optional private file service and generic text broker are documented in
 without network, credentials, other documents, or access to the container engine.
 Use the supplied catalog broker to reproduce the full flow without any messenger.
 The input limit is 70 MiB. Existing page, text and output limits still apply.
+
+## Language and shaping support
+
+Language codes: `ru ky kk uz uz_cyrl tg az hy be ka uk en zh ko tr de ar ja fr es it pt`.
+All are accepted as source and target. Chinese/Japanese/Korean select separate fonts;
+Korean and Simplified Chinese are normalized to the layout engine's language codes.
+Arabic output uses shaped, bidirectional HTML text regions within the original paragraph
+and table bounds. It does not rearrange the original page or mirror table columns.
+Regions that cannot fit readably fail instead of silently clipping. Dense documents,
+complex mixed-direction layouts, scans and unruled tables still require manual review.
+
+`scripts/verify_languages.py` checks a synthetic ruled table against local translation
+catalogs for all 22 targets (page/grid/numbers/text). This validates rendering, not the
+quality of machine translation. Run it inside the built image with this repository at
+`/translator`, the synthetic English fixture at `/fixtures/en.pdf`, verified assets at
+`/assets`, and a fresh writable result directory.
