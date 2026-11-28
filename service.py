@@ -12,13 +12,14 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import tempfile
 import threading
 import time
 
 from layout_worker import check_translation, segment_id, utf16_length
-from sandbox import parse_in_container
+from sandbox import parse_in_container,cleanup_parsers
 
 JOB=re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
 
@@ -179,14 +180,20 @@ def main():
     parser.add_argument('--image',required=True)
     args=parser.parse_args()
     service=DocumentService(args.spool,args.work,args.assets,args.image)
+    cleanup_parsers(args.work)
+    def stop(signum,frame): raise SystemExit(0)
+    signal.signal(signal.SIGTERM,stop)
     def heartbeat():
         while True:
             write_json(args.spool,'.service-live',{'version':1,'time':time.time()})
             time.sleep(5)
     threading.Thread(target=heartbeat,daemon=True).start()
-    while True:
-        service.tick()
-        time.sleep(1)
+    try:
+        while True:
+            service.tick()
+            time.sleep(1)
+    finally:
+        cleanup_parsers(args.work)
 
 
 if __name__=='__main__': main()

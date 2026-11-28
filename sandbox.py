@@ -1,12 +1,28 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Trusted host launcher. No daemon socket or other documents enter the parser."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import selectors
 import subprocess
 import time
 import uuid
+
+
+def scope_label(work):
+    return 'org.aalam.pdf.scope='+hashlib.sha256(str(Path(work).resolve()).encode()).hexdigest()
+
+
+def cleanup_parsers(work):
+    result=subprocess.run(['docker','ps','-aq','--filter','label='+scope_label(work)],
+                          capture_output=True,text=True,check=True,timeout=20)
+    ids=result.stdout.split()
+    if any(not value or any(c not in '0123456789abcdef' for c in value) for value in ids):
+        raise ValueError('Invalid container identity')
+    if ids:
+        subprocess.run(['docker','rm','-f',*ids],stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL,check=True,timeout=30)
 
 
 def parse_in_container(operation, directory, assets, image, cancelled=lambda:False):
@@ -18,6 +34,7 @@ def parse_in_container(operation, directory, assets, image, cancelled=lambda:Fal
         raise ValueError('Unsupported mount path')
     name='pdf-layout-'+uuid.uuid4().hex
     command=['docker','run','--rm','--name',name,'--network','none','--read-only',
+             '--pull','never','--label',scope_label(directory.parent),
              '--user','1000:1000','--cap-drop','ALL','--security-opt','no-new-privileges:true',
              '--memory','2g','--memory-swap','2g','--cpus','2','--pids-limit','96',
              '--log-driver','none','--tmpfs','/tmp:rw,size=768m,mode=1777',
