@@ -8,3 +8,12 @@
 !LICENSE
 !NOTICE
 !sandbox_entry.py
+
+!docs/
+!docs/native-source.json
+!scripts/
+!scripts/fetch_native_source.py
+!patches/
+!patches/mupdf-709768.patch
+!patches/mupdf-python3.patch
+!patches/pymupdf-python3.patch

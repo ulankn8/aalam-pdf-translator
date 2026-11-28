@@ -1,6 +1,6 @@
 # License and integration review
 
-This is a source-only standalone preview. It does not include a private Aalam repository,
+This is the source of a standalone PDF service. It does not include a private Aalam repository,
 credentials, customer documents, models, font files, installed dependencies or a built
 container. All project code needed for its document-to-result workflow is in this repo.
 
@@ -8,7 +8,7 @@ container. All project code needed for its document-to-result workflow is in thi
 
 - Our files: AGPL-3.0-only, explicit SPDX headers and root LICENSE.
 - BabelDOC 0.7.1: AGPL-3.0. https://github.com/funstory-ai/BabelDOC/blob/main/LICENSE
-- PyMuPDF 1.28.2/MuPDF: AGPL/commercial. https://pymupdf.readthedocs.io/en/latest/about.html
+- PyMuPDF 1.28.2 (MuPDF security patch 3984925)/MuPDF: AGPL/commercial. https://pymupdf.readthedocs.io/en/latest/about.html
 - NumPy 2.5.5: BSD-3-Clause plus bundled-component notices. https://numpy.org/doc/stable/license.html
 
 `dependencies-tested.json` records package versions, their license metadata and upstream
@@ -65,3 +65,7 @@ updated. Buying commercial rights for one dependency does not change another's t
 
 This engineering record identifies scope and remaining verification. It is not an
 assurance of legal compliance for an as-yet-unimplemented private client integration.
+
+## Hosted service 76 source offer
+
+The `service-76` GitHub release includes the exact project revision, all three native patches, build instructions, upstream source archives and applicable collected notices. Runtime images and customer documents are not published. The dependency manifest identifies upstream archives and versions; ONNX Runtime is an unmodified MIT-licensed wheel whose upstream project URL is recorded separately because the matching source tag was unavailable when this release was assembled. No claim is made that the source bundle is a distributable complete container image. Users of the hosted service can obtain these sources without an account or charge.

@@ -598,7 +598,8 @@
       "Tracker, https://github.com/pymupdf/PyMuPDF/issues",
       "Changelog, https://pymupdf.readthedocs.io/en/latest/changes.html"
     ],
-    "homepage": ""
+    "homepage": "",
+    "nativePatch": "MuPDF 3984925b660afb8a781ddf504021e91be1bc671e"
   },
   {
     "name": "PyYAML",

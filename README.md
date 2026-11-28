@@ -4,7 +4,7 @@ Independent PDF translation preview with layout preservation and ruled-table tex
 It accepts a PDF and language pair and produces `translated.pdf` and `quality.json`.
 It runs without the Aalam messenger, accounts, database, wallet, private server or job API.
 
-**Preview, not a production document service.** Validated language pairs are English or
+**Limited rollout: verify each result before use.** Validated language pairs are English or
 Chinese to Russian. Scans, full-page images, rotated pages, annotations, forms and signed
 documents are rejected. The current limits are 70 MB, 40 pages, 50,000 UTF-16 units,
 200 text blocks and 4,000 units per block. Complex/unruled tables are not guaranteed.
@@ -12,7 +12,7 @@ Check the final PDF visually, especially names, numbers and small text.
 
 ## Installation
 
-Use Python 3.12 on Linux or macOS. A disposable environment is recommended.
+Use the Docker build below for untrusted documents: it rebuilds MuPDF with the security patch in `patches/`. The following direct Python installation is for development with trusted fixtures only; it installs the unpatched upstream PyMuPDF wheel. Use Python 3.12.
 
 ```sh
 python3.12 -m venv .venv
@@ -110,6 +110,12 @@ depth; **this is not a security sandbox against native-code exploits**. For untr
 documents in production, provision an OS-enforced isolated parser, egress restrictions,
 authentication, durable consent/revocation, quotas, cancellation and crash cleanup.
 This CLI does not open a web port and is not a ready-to-expose HTTP server.
+
+## Deployed source and security patch
+
+The hosted revision is published as [service-76](https://github.com/ulankn8/aalam-pdf-translator/releases/tag/service-76). The release includes upstream source archives, checksums and notices. Build instructions, all service modifications and native patches are in this repository. No Aalam account data, credentials or customer PDFs are included.
+
+The Docker build compiles PyMuPDF 1.28.2 against MuPDF 1.28.2 with upstream fix `3984925b660afb8a781ddf504021e91be1bc671e`. Two Python 3 compatibility patches are also included. Native source downloads are SHA-256 verified using `docs/native-source.json`. This backport addresses the identified signature-lock double free; it is not a claim that the parser is free of every vulnerability. Keep the per-document OS isolation enabled.
 
 ## License and source availability
 
