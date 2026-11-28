@@ -12,6 +12,19 @@ from layout_worker import segment_id,preflight
 
 
 class FileBoundaryTests(unittest.TestCase):
+    def test_completed_jobs_do_not_starve_later_uploads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);service=DocumentService(root/'spool',root/'work',root/'assets','test-image')
+            for _ in range(9):
+                done=service.spool/str(uuid.uuid4());done.mkdir()
+                (done/'task.json').write_text('{}')
+                (done/'state.json').write_text('{"status":"DONE"}')
+            pending=service.spool/str(uuid.uuid4());pending.mkdir()
+            (pending/'task.json').write_text('{}')
+            with patch.object(service,'process') as process:
+                service.tick()
+                process.assert_called_once_with(pending)
+
     def test_partial_upload_is_not_processed_or_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);service=DocumentService(root/'spool',root/'work',root/'assets','test-image')

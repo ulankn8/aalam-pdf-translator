@@ -160,8 +160,14 @@ class DocumentService:
             if JOB.fullmatch(path.name) and (path.name not in jobs or not self.active(jobs[path.name])):
                 if path.is_symlink(): path.unlink()
                 else: shutil.rmtree(path)
-        for job in list(jobs.values())[:8]:
-            try: self.process(job)
+        active_count=0
+        for job in jobs.values():
+            try:
+                if not (job/'task.json').exists(): continue
+                if (job/'state.json').exists() and read_json(job,'state.json',4096).get('status') in ('DONE','FAILED'): continue
+                if active_count>=8: break
+                active_count+=1
+                self.process(job)
             except Exception as error:
                 code=str(error)
                 safe={'SCAN','OVERFLOW','FONT','CHANGED_VALUES','LIMIT','TRANSLATION_FAILED'}
