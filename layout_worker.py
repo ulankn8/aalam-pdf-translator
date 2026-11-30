@@ -84,7 +84,14 @@ def preflight(path, allow_scans=False):
             if not allow_scans and any((fitz.Rect(image["bbox"]) & page.rect).get_area() > page.rect.get_area() * .6
                    for image in page.get_image_info()):
                 raise ValueError("Scanned/full-page image PDF: use an OCR tool instead")
-            if page.rotation or page.rect.width > 1500 or page.rect.height > 1500:
+            # Aalam iOS 76 writes bounded camera pixels as PDF points (up to
+            # 2000). Accept these raster-only pages without relaxing the native
+            # text layout limit. OCR still renders at MAX_SIDE <= 3000 pixels.
+            camera_page = allow_scans and len(text) < 15 and any(
+                (fitz.Rect(image["bbox"]) & page.rect).get_area() > page.rect.get_area() * .6
+                for image in page.get_image_info())
+            max_side = 2000 if camera_page else 1500
+            if page.rotation or page.rect.width > max_side or page.rect.height > max_side:
                 raise ValueError("Rotated/oversized pages are outside the layout pilot")
             if page.first_widget or page.first_annot:
                 raise ValueError("Interactive/annotated PDFs are not supported by this tool")

@@ -41,6 +41,34 @@ class ScanTests(unittest.TestCase):
                 doc.save(path)
             with self.assertRaisesRegex(ValueError,'10 pages'):list(pages(path))
 
+    def test_ios_camera_pdf_dimensions_remain_bounded(self):
+        import io
+        import pymupdf as fitz
+        from ocr_layout import MAX_SIDE
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'camera.pdf'
+            image=io.BytesIO()
+            Image.new('RGB',(100,100),'white').save(image,format='JPEG')
+            for height in (2000,2001):
+                with fitz.open() as doc:
+                    page=doc.new_page(width=1500,height=height)
+                    page.insert_image(page.rect,stream=image.getvalue(),keep_proportion=False)
+                    doc.save(path)
+                if height==2000:
+                    self.assertEqual(1,preflight(path,allow_scans=True))
+                    rendered=list(pages(path))
+                    self.assertEqual((1500,2000),rendered[0][1:])
+                    self.assertLessEqual(max(rendered[0][0].size),MAX_SIDE)
+                    with self.assertRaises(ValueError):preflight(path)
+                else:
+                    with self.assertRaisesRegex(ValueError,'oversized'):preflight(path,allow_scans=True)
+                path.unlink()
+            with fitz.open() as doc:
+                page=doc.new_page(width=1500,height=2000)
+                page.insert_text((40,40),'A native text document keeps the stricter layout limit.')
+                doc.save(path)
+            with self.assertRaisesRegex(ValueError,'oversized'):preflight(path,allow_scans=True)
+
     def test_table_regions_keep_columns_and_numbers(self):
         image=Image.new('RGB',(600,800),'white');draw=ImageDraw.Draw(image)
         for x in (40,210,380,550):draw.line((x,100,x,420),fill='black',width=2)

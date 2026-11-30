@@ -172,3 +172,13 @@ and the raster page underlay retains lines, pictures and colors. Output text is 
 Small camera tilts are straightened. This is reconstruction, not recovery of the source
 Word/Excel file: original fonts, complex perspective, handwriting and every unruled table
 are not guaranteed. Every OCR result requires review, especially names and numbers.
+
+### iOS camera compatibility — 30 November 2026
+
+The `service-76-camera` patch accepts raster-only camera PDFs whose longest page
+side is at most 2000 PDF points, as produced by Aalam iOS 76. Native text PDFs
+retain the 1500-point limit. OCR rasterization still caps the longest side at
+3000 pixels and accepts at most 10 scanned pages; the 70 MiB upload limit and
+active-content rejection are unchanged. Source and the camera-size regression
+test are included here. Build with `Dockerfile.update`, using the verified
+`service-76-scans` image as `BASE_IMAGE`.
